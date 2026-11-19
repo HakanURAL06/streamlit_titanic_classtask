@@ -21,7 +21,10 @@ df_clean['age_group'] = pd.cut(df_clean['age'], bins=bins, labels=labels, includ
 df_trans = df_clean.copy()
 df_trans['age_norm'] = (df_trans['age'] - df_trans['age'].min()) / (df_trans['age'].max() - df_trans['age'].min())
 df_trans['fare_norm'] = (df_trans['fare'] - df_trans['fare'].min()) / (df_trans['fare'].max() - df_trans['fare'].min())
-df_trans = pd.get_dummies(df_trans, columns=['sex', 'embarked'], drop_first=True, dtype=int)
+
+df_trans['sex_male'] = (df_trans['sex'] == 'male').astype(int)
+df_trans['embarked_S'] = (df_trans['embarked'] == 'S').astype(int)
+df_trans = df_trans.drop(columns=['sex', 'embarked'])
 
 st.sidebar.header("Filters")
 pclass_opt = st.sidebar.selectbox("Passenger Class", ["All", 1, 2, 3])
@@ -109,15 +112,14 @@ with tab3:
     st.dataframe(df_clean[['age', 'age_group']].head(5))
 
     st.subheader("4. Dummy Coding")
-    st.write("Sex and embarked converted to dummy variables (drop_first=True).")
+    st.write("Sex and embarked converted to single binary dummy columns (sex_male, embarked_S).")
     c_before, c_after = st.columns(2)
     with c_before:
         st.write("Before")
         st.dataframe(df_clean[['sex', 'embarked']].head(5))
     with c_after:
         st.write("After")
-        dummy_cols = [c for c in df_trans.columns if 'sex_' in c or 'embarked_' in c]
-        st.dataframe(df_trans[dummy_cols].head(5))
+        st.dataframe(df_trans[['sex_male', 'embarked_S']].head(5))
 
 with tab4:
     st.subheader("Data Explorer")
