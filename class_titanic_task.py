@@ -21,7 +21,7 @@ df_clean['age_group'] = pd.cut(df_clean['age'], bins=bins, labels=labels, includ
 df_trans = df_clean.copy()
 df_trans['age_norm'] = (df_trans['age'] - df_trans['age'].min()) / (df_trans['age'].max() - df_trans['age'].min())
 df_trans['fare_norm'] = (df_trans['fare'] - df_trans['fare'].min()) / (df_trans['fare'].max() - df_trans['fare'].min())
-df_trans = pd.get_dummies(df_trans, columns=['sex', 'embarked'], dtype=int)
+df_trans = pd.get_dummies(df_trans, columns=['sex', 'embarked'], drop_first=True, dtype=int)
 
 st.sidebar.header("Filters")
 pclass_opt = st.sidebar.selectbox("Passenger Class", ["All", 1, 2, 3])
@@ -61,12 +61,10 @@ with tab1:
     col1, col2 = st.columns(2)
     with col1:
         st.subheader("Survival Counts")
-        surv_counts = filtered_df['survived'].value_counts()
-        st.bar_chart(surv_counts, color="#1f4e78")
+        st.bar_chart(filtered_df['survived'].value_counts(), color="#1f4e78")
     with col2:
         st.subheader("Survival Rate by Class")
-        class_rate = filtered_df.groupby('pclass')['survived'].mean()
-        st.bar_chart(class_rate, color="#008080")
+        st.bar_chart(filtered_df.groupby('pclass')['survived'].mean(), color="#008080")
     
     st.caption("Note: Rates describe this dataset only.")
 
@@ -100,8 +98,7 @@ with tab3:
 
     st.subheader("1. Missing Values")
     st.write("Age filled with median, embarked filled with mode.")
-    miss_df = pd.DataFrame({"Before": miss_before, "After": miss_after})
-    st.table(miss_df)
+    st.table(pd.DataFrame({"Before": miss_before, "After": miss_after}))
 
     st.subheader("2. Min-Max Normalization")
     st.write("Age and fare scaled between 0 and 1.")
@@ -112,7 +109,7 @@ with tab3:
     st.dataframe(df_clean[['age', 'age_group']].head(5))
 
     st.subheader("4. Dummy Coding")
-    st.write("Sex and embarked converted to dummy variables.")
+    st.write("Sex and embarked converted to dummy variables (drop_first=True).")
     c_before, c_after = st.columns(2)
     with c_before:
         st.write("Before")
@@ -139,4 +136,4 @@ with tab4:
         st.dataframe(data_show[selected_cols])
 
 st.write("---")
-st.caption("Created by Hakan Ural (0515240030) for the Programming for Data Science course.") 
+st.caption("Created by Hakan Ural (0515240030) for the Programming for Data Science course.")
